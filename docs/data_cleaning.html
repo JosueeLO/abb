@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Limpieza y preparación de datos – Proyecto Final</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a0f9fd0d421825b736dc1bbcbcba2219.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Proyecto Final</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./data_cleaning.html" aria-current="page"> 
+<span class="menu-text">Limpieza y preparación</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./visualizations.html"> 
+<span class="menu-text">Análisis y visualización</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#dataset" id="toc-dataset" class="nav-link active" data-scroll-target="#dataset">Dataset</a></li>
+  <li><a href="#trasformación-de-pesos-a-dolares" id="toc-trasformación-de-pesos-a-dolares" class="nav-link" data-scroll-target="#trasformación-de-pesos-a-dolares">Trasformación de pesos a dolares</a></li>
+  <li><a href="#renombramos-clases-categoricas" id="toc-renombramos-clases-categoricas" class="nav-link" data-scroll-target="#renombramos-clases-categoricas">Renombramos clases categoricas</a></li>
+  <li><a href="#calculo-del-percapita" id="toc-calculo-del-percapita" class="nav-link" data-scroll-target="#calculo-del-percapita">Calculo del percapita</a></li>
+  <li><a href="#base-con-la-que-vamos-a-trabajar-ya-limpia" id="toc-base-con-la-que-vamos-a-trabajar-ya-limpia" class="nav-link" data-scroll-target="#base-con-la-que-vamos-a-trabajar-ya-limpia">Base con la que vamos a trabajar ya limpia</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Limpieza y preparación de datos</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="dataset" class="level1">
+<h1>Dataset</h1>
+<p>Vamos a cargar el datset :</p>
+<div id="bf18dfa2" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pd.set_option(<span class="st">'display.float_format'</span>, <span class="st">'</span><span class="sc">{:.2f}</span><span class="st">'</span>.<span class="bu">format</span>) <span class="co"># ponerle formato a los decimales</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>enigh<span class="op">=</span> pd.read_csv(<span class="st">'hogares_enigh.csv'</span>, dtype<span class="op">=</span>{<span class="st">'ubica_geo'</span>: <span class="bu">str</span>})</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>enigh.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">folioviv</th>
+<th data-quarto-table-cell-role="th">foliohog</th>
+<th data-quarto-table-cell-role="th">ubica_geo</th>
+<th data-quarto-table-cell-role="th">tam_loc</th>
+<th data-quarto-table-cell-role="th">est_socio</th>
+<th data-quarto-table-cell-role="th">est_dis</th>
+<th data-quarto-table-cell-role="th">upm</th>
+<th data-quarto-table-cell-role="th">factor</th>
+<th data-quarto-table-cell-role="th">clase_hog</th>
+<th data-quarto-table-cell-role="th">sexo_jefe</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">gasto_mon</th>
+<th data-quarto-table-cell-role="th">alimentos</th>
+<th data-quarto-table-cell-role="th">vesti_calz</th>
+<th data-quarto-table-cell-role="th">vivienda</th>
+<th data-quarto-table-cell-role="th">limpieza</th>
+<th data-quarto-table-cell-role="th">salud</th>
+<th data-quarto-table-cell-role="th">transporte</th>
+<th data-quarto-table-cell-role="th">educa_espa</th>
+<th data-quarto-table-cell-role="th">personales</th>
+<th data-quarto-table-cell-role="th">transf_gas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>100013601</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>2</td>
+<td>1</td>
+<td>...</td>
+<td>18551.47</td>
+<td>5618.47</td>
+<td>0.00</td>
+<td>3912.00</td>
+<td>522.00</td>
+<td>0.00</td>
+<td>8400.00</td>
+<td>0.00</td>
+<td>99.00</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>100013602</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>2</td>
+<td>1</td>
+<td>...</td>
+<td>55470.99</td>
+<td>20930.29</td>
+<td>401.06</td>
+<td>2495.00</td>
+<td>412.16</td>
+<td>1348.99</td>
+<td>7628.56</td>
+<td>17567.05</td>
+<td>4663.29</td>
+<td>24.59</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>100013603</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>2</td>
+<td>1</td>
+<td>...</td>
+<td>103106.89</td>
+<td>37594.06</td>
+<td>2015.21</td>
+<td>4475.00</td>
+<td>3318.26</td>
+<td>28858.68</td>
+<td>12325.68</td>
+<td>0.00</td>
+<td>8520.00</td>
+<td>6000.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>100013604</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>2</td>
+<td>2</td>
+<td>...</td>
+<td>19340.06</td>
+<td>2892.84</td>
+<td>97.82</td>
+<td>1458.00</td>
+<td>5514.00</td>
+<td>322.82</td>
+<td>7350.00</td>
+<td>639.34</td>
+<td>1065.24</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>100013606</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>2</td>
+<td>2</td>
+<td>...</td>
+<td>13605.03</td>
+<td>7367.09</td>
+<td>0.00</td>
+<td>300.00</td>
+<td>3300.00</td>
+<td>56.73</td>
+<td>600.00</td>
+<td>0.00</td>
+<td>1686.13</td>
+<td>295.08</td>
+</tr>
+</tbody>
+</table>
+
+<p>5 rows × 26 columns</p>
+</div>
+</div>
+</div>
+<div id="5882ec4c" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Dimensiones de la data"</span>,enigh.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Dimensiones de la data (74647, 26)</code></pre>
+</div>
+</div>
+<p>Ver info</p>
+<div id="5dc6b068" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>enigh.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'pandas.DataFrame'&gt;
+RangeIndex: 74647 entries, 0 to 74646
+Data columns (total 26 columns):
+ #   Column      Non-Null Count  Dtype  
+---  ------      --------------  -----  
+ 0   folioviv    74647 non-null  int64  
+ 1   foliohog    74647 non-null  int64  
+ 2   ubica_geo   74647 non-null  str    
+ 3   tam_loc     74647 non-null  int64  
+ 4   est_socio   74647 non-null  int64  
+ 5   est_dis     74647 non-null  int64  
+ 6   upm         74647 non-null  int64  
+ 7   factor      74647 non-null  int64  
+ 8   clase_hog   74647 non-null  int64  
+ 9   sexo_jefe   74647 non-null  int64  
+ 10  edad_jefe   74647 non-null  int64  
+ 11  educa_jefe  74647 non-null  int64  
+ 12  tot_integ   74647 non-null  int64  
+ 13  percep_ing  74647 non-null  int64  
+ 14  ing_cor     74647 non-null  float64
+ 15  ingtrab     74647 non-null  float64
+ 16  gasto_mon   74647 non-null  float64
+ 17  alimentos   74647 non-null  float64
+ 18  vesti_calz  74647 non-null  float64
+ 19  vivienda    74647 non-null  float64
+ 20  limpieza    74647 non-null  float64
+ 21  salud       74647 non-null  float64
+ 22  transporte  74647 non-null  float64
+ 23  educa_espa  74647 non-null  float64
+ 24  personales  74647 non-null  float64
+ 25  transf_gas  74647 non-null  float64
+dtypes: float64(12), int64(13), str(1)
+memory usage: 14.8 MB</code></pre>
+</div>
+</div>
+<div id="8323b871" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>enigh.columns</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<pre><code>Index(['folioviv', 'foliohog', 'ubica_geo', 'tam_loc', 'est_socio', 'est_dis',
+       'upm', 'factor', 'clase_hog', 'sexo_jefe', 'edad_jefe', 'educa_jefe',
+       'tot_integ', 'percep_ing', 'ing_cor', 'ingtrab', 'gasto_mon',
+       'alimentos', 'vesti_calz', 'vivienda', 'limpieza', 'salud',
+       'transporte', 'educa_espa', 'personales', 'transf_gas'],
+      dtype='str')</code></pre>
+</div>
+</div>
+</section>
+<section id="trasformación-de-pesos-a-dolares" class="level1">
+<h1>Trasformación de pesos a dolares</h1>
+<p>Vamos a transformar de pesos mexicanos a dolares del ingreso corriente en ese tiempo un dolar era equivalente a 20 pesos mexicanos en promedio</p>
+<div id="5b612d41" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'ing_cor'</span>] <span class="op">=</span> enigh[<span class="st">'ing_cor'</span>] <span class="op">/</span> <span class="dv">20</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'alimentos'</span>] <span class="op">=</span> enigh[<span class="st">'alimentos'</span>] <span class="op">/</span> <span class="dv">20</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Vemos si hay personas que declararon 0 en el ingreso corriente y en el gasto de alimentos y ademas si hay faltantes</p>
+<div id="51fc44bf" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Ceros ing_cor:"</span>, (enigh[<span class="st">'ing_cor'</span>] <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>())</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Ceros alimentos:"</span>, (enigh[<span class="st">'alimentos'</span>] <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>())</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"NaN ing_cor:"</span>, enigh[<span class="st">'ing_cor'</span>].isnull().<span class="bu">sum</span>())</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"NaN alimentos:"</span>, enigh[<span class="st">'alimentos'</span>].isnull().<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Ceros ing_cor: 8
+Ceros alimentos: 436
+NaN ing_cor: 0
+NaN alimentos: 0</code></pre>
+</div>
+</div>
+<p>Los descartamos ya que no reprecentan ni el 2% para poder tener nuestras variables ln_alimentos y ln_ingreso que serian mas homogeneas para usarlas despues</p>
+<div id="f514d428" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Filtrar filas donde ambas variables sean &gt; 0</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>enigh <span class="op">=</span> enigh[(enigh[<span class="st">'ing_cor'</span>] <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (enigh[<span class="st">'alimentos'</span>] <span class="op">&gt;</span> <span class="dv">0</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="cecbfd0e" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'ln_ingreso'</span>] <span class="op">=</span> np.log(enigh[<span class="st">'ing_cor'</span>])</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'ln_alimentos'</span>] <span class="op">=</span> np.log(enigh[<span class="st">'alimentos'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="1c8c715a" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>enigh[[<span class="st">'ing_cor'</span>, <span class="st">'ln_ingreso'</span>, <span class="st">'alimentos'</span>, <span class="st">'ln_alimentos'</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">ing_cor</th>
+<th data-quarto-table-cell-role="th">ln_ingreso</th>
+<th data-quarto-table-cell-role="th">alimentos</th>
+<th data-quarto-table-cell-role="th">ln_alimentos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>3820.18</td>
+<td>8.25</td>
+<td>280.92</td>
+<td>5.64</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2149.39</td>
+<td>7.67</td>
+<td>1046.51</td>
+<td>6.95</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>29034.89</td>
+<td>10.28</td>
+<td>1879.70</td>
+<td>7.54</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2312.64</td>
+<td>7.75</td>
+<td>144.64</td>
+<td>4.97</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2691.85</td>
+<td>7.90</td>
+<td>368.35</td>
+<td>5.91</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="renombramos-clases-categoricas" class="level1">
+<h1>Renombramos clases categoricas</h1>
+<p>vamos a cambiar clase hogar, sexo jefe y educacion jefe</p>
+<div id="d2f7eae4" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reemplazar los valores de clase_hog</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'clase_hog'</span>] <span class="op">=</span> enigh[<span class="st">'clase_hog'</span>].replace({</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>: <span class="st">"Unipersonal"</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>: <span class="st">"Nuclear"</span>, </span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">3</span>: <span class="st">"Ampliado"</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="dv">4</span>: <span class="st">"Compuesto"</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="dv">5</span>: <span class="st">"Corresidente"</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(enigh[<span class="st">'clase_hog'</span>].value_counts())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>clase_hog
+Nuclear         47022
+Ampliado        17932
+Unipersonal      8499
+Compuesto         478
+Corresidente      272
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<div id="1b6b1160" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reemplazar los valores de sexo jefe</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'sexo_jefe'</span>] <span class="op">=</span> enigh[<span class="st">'sexo_jefe'</span>].replace({</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>: <span class="st">"Hombre"</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>: <span class="st">"Mujer"</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(enigh[<span class="st">'sexo_jefe'</span>].value_counts())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>sexo_jefe
+Hombre    53901
+Mujer     20302
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<div id="24b4ac63" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>conditions <span class="op">=</span> [</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">1</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">2</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">3</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">4</span>,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">5</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">6</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">7</span>,</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">8</span>,</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">9</span>,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    enigh[<span class="st">'educa_jefe'</span>] <span class="op">==</span> <span class="dv">10</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>choices <span class="op">=</span> [</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sin instrucción"</span>,</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Preescolar"</span>,</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Primaria incompleta"</span>,</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Primaria completa"</span>,</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Secundaria incompleta"</span>,</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Secundaria completa"</span>,</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Preparatoria incompleta"</span>,</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Preparatoria completa"</span>,</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Profesional incompleta"</span>,</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Profesional completa"</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>enigh[<span class="st">'educa_jefe'</span>] <span class="op">=</span> np.select(conditions, choices, default<span class="op">=</span><span class="st">"Posgrado"</span>)</span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(enigh[<span class="st">'educa_jefe'</span>].value_counts())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>educa_jefe
+Secundaria completa        19846
+Primaria completa          12852
+Primaria incompleta        12606
+Preparatoria completa       8404
+Profesional completa        6771
+Sin instrucción             5382
+Secundaria incompleta       2506
+Preparatoria incompleta     2454
+Profesional incompleta      2051
+Posgrado                    1255
+Preescolar                    76
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+</section>
+<section id="calculo-del-percapita" class="level1">
+<h1>Calculo del percapita</h1>
+<p>Calculamos su ingreso per capita que seria el ingreso corriente por el total de integrantes por hogar</p>
+<div id="c899f4dc" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>conteo_tot_intg <span class="op">=</span> (enigh</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                   .groupby(<span class="st">'tot_integ'</span>)  <span class="co"># ← Agrupar primero</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>                   .agg(conteo<span class="op">=</span>(<span class="st">'tot_integ'</span>, <span class="st">'count'</span>))  <span class="co"># se puede usar size</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>                   .reset_index())                  </span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Como DataFrame:"</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(conteo_tot_intg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Como DataFrame:
+    tot_integ  conteo
+0           1    8479
+1           2   14041
+2           3   14579
+3           4   16484
+4           5   10862
+5           6    5168
+6           7    2409
+7           8    1092
+8           9     541
+9          10     261
+10         11     140
+11         12      62
+12         13      39
+13         14      24
+14         15       7
+15         16      10
+16         17       1
+17         18       2
+18         20       1
+19         22       1</code></pre>
+</div>
+</div>
+<div id="b7cf39ad" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>enigh <span class="op">=</span> enigh.assign(ingreso_per_capita <span class="op">=</span> enigh[<span class="st">'ing_cor'</span>] <span class="op">/</span> enigh[<span class="st">'tot_integ'</span>])</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>enigh.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">folioviv</th>
+<th data-quarto-table-cell-role="th">foliohog</th>
+<th data-quarto-table-cell-role="th">ubica_geo</th>
+<th data-quarto-table-cell-role="th">tam_loc</th>
+<th data-quarto-table-cell-role="th">est_socio</th>
+<th data-quarto-table-cell-role="th">est_dis</th>
+<th data-quarto-table-cell-role="th">upm</th>
+<th data-quarto-table-cell-role="th">factor</th>
+<th data-quarto-table-cell-role="th">clase_hog</th>
+<th data-quarto-table-cell-role="th">sexo_jefe</th>
+<th data-quarto-table-cell-role="th">...</th>
+<th data-quarto-table-cell-role="th">vivienda</th>
+<th data-quarto-table-cell-role="th">limpieza</th>
+<th data-quarto-table-cell-role="th">salud</th>
+<th data-quarto-table-cell-role="th">transporte</th>
+<th data-quarto-table-cell-role="th">educa_espa</th>
+<th data-quarto-table-cell-role="th">personales</th>
+<th data-quarto-table-cell-role="th">transf_gas</th>
+<th data-quarto-table-cell-role="th">ln_ingreso</th>
+<th data-quarto-table-cell-role="th">ln_alimentos</th>
+<th data-quarto-table-cell-role="th">ingreso_per_capita</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>100013601</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>Nuclear</td>
+<td>Hombre</td>
+<td>...</td>
+<td>3912.00</td>
+<td>522.00</td>
+<td>0.00</td>
+<td>8400.00</td>
+<td>0.00</td>
+<td>99.00</td>
+<td>0.00</td>
+<td>8.25</td>
+<td>5.64</td>
+<td>1273.39</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>100013602</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>Nuclear</td>
+<td>Hombre</td>
+<td>...</td>
+<td>2495.00</td>
+<td>412.16</td>
+<td>1348.99</td>
+<td>7628.56</td>
+<td>17567.05</td>
+<td>4663.29</td>
+<td>24.59</td>
+<td>7.67</td>
+<td>6.95</td>
+<td>429.88</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>100013603</td>
+<td>1</td>
+<td>01001</td>
+<td>1</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>175</td>
+<td>Nuclear</td>
+<td>Hombre</td>
+<td>...</td>
+<td>4475.00</td>
+<td>3318.26</td>
+<td>28858.68</td>
+<td>12325.68</td>
+<td>0.00</td>
+<td>8520.00</td>
+<td>6000.00</td>
+<td>10.28</td>
+<td>7.54</td>
+<td>14517.44</td>
+</tr>
+</tbody>
+</table>
+
+<p>3 rows × 29 columns</p>
+</div>
+</div>
+</div>
+<p>Veamos un poco de la distribución del ingreso corriente trimestral de los hogares</p>
+<div id="535d9caa" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>ingresos <span class="op">=</span> (enigh</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>            .query(<span class="st">"ing_cor &lt; 15000"</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>            )                    </span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Número de observaciones con ing_cor &lt; 15000: </span><span class="sc">{</span><span class="bu">len</span>(ingresos)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Número de observaciones con ing_cor &lt; 15000: 73894</code></pre>
+</div>
+</div>
+<p>Aquí ya sacamos los valores extremos para poder visualizar mejor la distribucion</p>
+</section>
+<section id="base-con-la-que-vamos-a-trabajar-ya-limpia" class="level1">
+<h1>Base con la que vamos a trabajar ya limpia</h1>
+<p>Ahora selecionamos las variables con las cuales vamos a trabajar</p>
+<div id="a106ec78" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'clase_hog'</span>, <span class="st">'sexo_jefe'</span>, <span class="st">'edad_jefe'</span>, <span class="st">'educa_jefe'</span>,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'tot_integ'</span>, <span class="st">'ing_cor'</span>, <span class="st">'alimentos'</span>,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'ingreso_per_capita'</span>, <span class="st">'ln_ingreso'</span>, <span class="st">'ln_alimentos'</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>enigh<span class="op">=</span> enigh[cols]</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>enigh.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">clase_hog</th>
+<th data-quarto-table-cell-role="th">sexo_jefe</th>
+<th data-quarto-table-cell-role="th">edad_jefe</th>
+<th data-quarto-table-cell-role="th">educa_jefe</th>
+<th data-quarto-table-cell-role="th">tot_integ</th>
+<th data-quarto-table-cell-role="th">ing_cor</th>
+<th data-quarto-table-cell-role="th">alimentos</th>
+<th data-quarto-table-cell-role="th">ingreso_per_capita</th>
+<th data-quarto-table-cell-role="th">ln_ingreso</th>
+<th data-quarto-table-cell-role="th">ln_alimentos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Nuclear</td>
+<td>Hombre</td>
+<td>74</td>
+<td>Primaria completa</td>
+<td>3</td>
+<td>3820.18</td>
+<td>280.92</td>
+<td>1273.39</td>
+<td>8.25</td>
+<td>5.64</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Nuclear</td>
+<td>Hombre</td>
+<td>48</td>
+<td>Posgrado</td>
+<td>5</td>
+<td>2149.39</td>
+<td>1046.51</td>
+<td>429.88</td>
+<td>7.67</td>
+<td>6.95</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Nuclear</td>
+<td>Hombre</td>
+<td>39</td>
+<td>Profesional completa</td>
+<td>2</td>
+<td>29034.89</td>
+<td>1879.70</td>
+<td>14517.44</td>
+<td>10.28</td>
+<td>7.54</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>Nuclear</td>
+<td>Mujer</td>
+<td>70</td>
+<td>Preparatoria completa</td>
+<td>2</td>
+<td>2312.64</td>
+<td>144.64</td>
+<td>1156.32</td>
+<td>7.75</td>
+<td>4.97</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>Nuclear</td>
+<td>Mujer</td>
+<td>51</td>
+<td>Primaria completa</td>
+<td>4</td>
+<td>2691.85</td>
+<td>368.35</td>
+<td>672.96</td>
+<td>7.90</td>
+<td>5.91</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

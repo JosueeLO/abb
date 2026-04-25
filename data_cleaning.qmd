@@ -1,0 +1,184 @@
+---
+title: "Limpieza y preparación de datos"
+---
+# Dataset 
+
+Vamos a cargar el datset :
+
+```{python}
+import pandas as pd
+pd.set_option('display.float_format', '{:.2f}'.format) # ponerle formato a los decimales
+
+enigh= pd.read_csv('hogares_enigh.csv', dtype={'ubica_geo': str})
+enigh.head()
+```
+
+```{python}
+print("Dimensiones de la data",enigh.shape)
+```
+Ver info
+
+```{python}
+enigh.info()
+```
+
+```{python}
+enigh.columns
+```
+# Trasformación de pesos a dolares
+
+Vamos a transformar de pesos mexicanos a dolares del ingreso corriente en ese tiempo un dolar era equivalente a 20 pesos mexicanos en promedio
+
+```{python}
+enigh['ing_cor'] = enigh['ing_cor'] / 20
+enigh['alimentos'] = enigh['alimentos'] / 20
+
+```
+Vemos si hay personas que declararon 0 en el ingreso corriente y en el gasto de alimentos y ademas si hay faltantes
+
+```{python}
+print("Ceros ing_cor:", (enigh['ing_cor'] == 0).sum())
+print("Ceros alimentos:", (enigh['alimentos'] == 0).sum())
+
+print("NaN ing_cor:", enigh['ing_cor'].isnull().sum())
+print("NaN alimentos:", enigh['alimentos'].isnull().sum())
+
+```
+Los descartamos ya que no reprecentan ni el 2% para poder tener nuestras variables ln_alimentos y ln_ingreso que serian mas homogeneas para usarlas despues
+
+```{python}
+
+import numpy as np
+
+# Filtrar filas donde ambas variables sean > 0
+enigh = enigh[(enigh['ing_cor'] > 0) & (enigh['alimentos'] > 0)]
+```
+
+```{python}
+
+enigh['ln_ingreso'] = np.log(enigh['ing_cor'])
+enigh['ln_alimentos'] = np.log(enigh['alimentos'])
+```
+
+```{python}
+
+enigh[['ing_cor', 'ln_ingreso', 'alimentos', 'ln_alimentos']].head()
+```
+
+# Renombramos clases categoricas
+
+vamos a cambiar clase hogar, sexo jefe y educacion jefe
+
+```{python}
+# Reemplazar los valores de clase_hog
+enigh['clase_hog'] = enigh['clase_hog'].replace({
+    1: "Unipersonal",
+    2: "Nuclear", 
+    3: "Ampliado",
+    4: "Compuesto",
+    5: "Corresidente"
+})
+
+
+print(enigh['clase_hog'].value_counts())
+```
+
+```{python}
+# Reemplazar los valores de sexo jefe
+enigh['sexo_jefe'] = enigh['sexo_jefe'].replace({
+    1: "Hombre",
+    2: "Mujer"
+})
+
+
+print(enigh['sexo_jefe'].value_counts())
+```
+
+```{python}
+
+import numpy as np
+
+conditions = [
+    enigh['educa_jefe'] == 1,
+    enigh['educa_jefe'] == 2,
+    enigh['educa_jefe'] == 3,
+    enigh['educa_jefe'] == 4,
+    enigh['educa_jefe'] == 5,
+    enigh['educa_jefe'] == 6,
+    enigh['educa_jefe'] == 7,
+    enigh['educa_jefe'] == 8,
+    enigh['educa_jefe'] == 9,
+    enigh['educa_jefe'] == 10
+]
+
+choices = [
+    "Sin instrucción",
+    "Preescolar",
+    "Primaria incompleta",
+    "Primaria completa",
+    "Secundaria incompleta",
+    "Secundaria completa",
+    "Preparatoria incompleta",
+    "Preparatoria completa",
+    "Profesional incompleta",
+    "Profesional completa"
+]
+
+enigh['educa_jefe'] = np.select(conditions, choices, default="Posgrado")
+
+print(enigh['educa_jefe'].value_counts())
+
+
+```
+
+# Calculo del percapita
+
+Calculamos su ingreso per capita que seria el ingreso corriente por el total de integrantes por hogar
+
+```{python}
+
+conteo_tot_intg = (enigh
+                   .groupby('tot_integ')  # ← Agrupar primero
+                   .agg(conteo=('tot_integ', 'count'))  # se puede usar size
+                   .reset_index())                  
+print("\nComo DataFrame:")
+print(conteo_tot_intg)
+```
+
+
+```{python}
+enigh = enigh.assign(ingreso_per_capita = enigh['ing_cor'] / enigh['tot_integ'])
+enigh.head(3)
+
+```
+Veamos un poco de la distribución  del ingreso corriente trimestral de los hogares
+
+
+
+```{python}
+import numpy as np
+ingresos = (enigh
+            .query("ing_cor < 15000")
+            )                    
+print(f"Número de observaciones con ing_cor < 15000: {len(ingresos)}")
+```
+
+
+Aquí ya sacamos los valores extremos para poder visualizar mejor la distribucion
+
+# Base con la que vamos a trabajar ya limpia
+
+Ahora selecionamos las variables con las cuales vamos a trabajar 
+```{python}
+cols = [
+    'clase_hog', 'sexo_jefe', 'edad_jefe', 'educa_jefe',
+    'tot_integ', 'ing_cor', 'alimentos',
+    'ingreso_per_capita', 'ln_ingreso', 'ln_alimentos'
+]
+
+enigh= enigh[cols]
+enigh.head()
+```
+
+
+

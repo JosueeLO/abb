@@ -1,0 +1,469 @@
+---
+title: "Análisis y visualización"
+---
+
+
+# Dataset 
+
+Llamamos al datset anterior listo para trabajar:
+```{python}
+import pandas as pd
+
+enigh= pd.read_csv('enigh_limpio.csv')
+enigh = enigh[enigh['ing_cor'] <= 25000]
+enigh.head()
+```
+
+
+# 1.¿Cómo varía el ingreso de los hogares en función de la edad del jefe del hogar?
+```{python}
+import altair as alt
+
+alt.data_transformers.disable_max_rows()
+
+# gráfico de dispersión
+chart = alt.Chart(enigh).mark_circle(size=60).encode(
+    x=alt.X('edad_jefe', title='Edad del jefe de hogar'),
+    y=alt.Y('ing_cor', title='Ingreso corriente'),
+    tooltip=['edad_jefe', 'ing_cor']  # opcional: interacción
+).properties(
+    title='Relación entre Edad del Jefe de Hogar e Ingreso Corriente',
+    width=600,
+    height=400
+).interactive()
+
+chart
+```
+
+
+
+Los ingresos tienden a aumentar desde edades jóvenes hasta un rango medio (aprox. 40–60 años), donde se observa mayor dispersión y valores altos. Posteriormente, en edades avanzadas, los ingresos tienden a estabilizarse o disminuir, lo que es consistente con ciclos de vida laboral.
+
+
+
+```{python}
+import altair as alt
+
+alt.data_transformers.disable_max_rows()
+
+chart = alt.Chart(enigh).mark_rect().encode(
+    x=alt.X('edad_jefe:Q', bin=alt.Bin(maxbins=30), title='Edad del jefe de hogar'),
+    y=alt.Y('ing_cor:Q', bin=alt.Bin(maxbins=30), title='Ingreso corriente'),
+    color=alt.Color('count():Q', scale=alt.Scale(scheme='blues'), title='Cantidad de puntos')
+).properties(
+    title='Relación entre Edad del Jefe de Hogar e Ingreso Corriente'
+).interactive()
+
+chart
+```
+La mayor concentración de hogares se encuentra en niveles de ingreso bajos a medios y en edades entre 30 y 60 años. Esto confirma que los valores extremos del gráfico anterior son outliers, mientras que la masa poblacional presenta ingresos relativamente moderados.
+
+# 2.¿Cómo influye el tipo de hogar en la distribución y el nivel del ingreso per cápita?
+
+```{python}
+import altair as alt
+import pandas as pd
+
+# Asegurar límites de Altair para datasets grandes
+alt.data_transformers.disable_max_rows()
+
+# =========================
+# 1. Calcular porcentajes
+# =========================
+conteos = enigh['clase_hog'].value_counts(normalize=True) * 100
+
+df_prop = conteos.reset_index()
+df_prop.columns = ['clase_hog', 'porcentaje']
+
+# =========================
+# 2. Barras (ordenadas)
+# =========================
+bars = alt.Chart(df_prop).mark_bar(
+    color='steelblue',
+    opacity=0.7
+).encode(
+    x=alt.X(
+        'clase_hog:N',
+        title='Tipo de hogar',
+        sort='-y',  
+        axis=alt.Axis(labelAngle=45)
+    ),
+    y=alt.Y(
+        'porcentaje:Q',
+        title='Porcentaje (%)',
+        axis=alt.Axis(grid=True)
+    )
+).properties(
+    title='Distribución de tipos de hogar (Porcentajes)',
+    width=500,
+    height=300
+)
+
+# =========================
+# 3. Etiquetas de texto
+# =========================
+text = alt.Chart(df_prop).mark_text(
+    align='center',
+    baseline='bottom',
+    dy=-5
+).encode(
+    x=alt.X('clase_hog:N', sort='-y'),
+    y='porcentaje:Q',
+    text=alt.Text('porcentaje:Q', format='.1f')
+)
+
+# =========================
+# 4. Combinar gráfico
+# =========================
+(bars + text).configure_axis(
+    labelFontSize=10,
+    titleFontSize=12
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+)
+```
+
+```{python}
+import altair as alt
+
+alt.data_transformers.disable_max_rows()
+
+# =========================
+# BOXPLOT coloreado por clase
+# =========================
+box = alt.Chart(enigh).mark_boxplot(
+    size=40,
+    extent='min-max'
+).encode(
+    x=alt.X('ingreso_per_capita:Q', title='Ingreso per cápita'),
+    y=alt.Y('clase_hog:N', title='Tipo de hogar', sort='-x'),
+    color=alt.Color(
+        'clase_hog:N',
+        scale=alt.Scale(scheme='set2'),
+        legend=None
+    )
+)
+
+# =========================
+# PUNTOS suaves (mismo color, sin líneas negras)
+# =========================
+points = alt.Chart(enigh).mark_circle(
+    size=25,
+    opacity=0.35
+).encode(
+    x='ingreso_per_capita:Q',
+    y=alt.Y('clase_hog:N', sort='-x'),
+    color=alt.Color(
+        'clase_hog:N',
+        scale=alt.Scale(scheme='set2'),
+        legend=None
+    )
+)
+
+# =========================
+# COMBINAR
+# =========================
+(box + points).properties(
+    title='Distribución del Ingreso Per Cápita por Tipo de Hogar',
+    width=550,
+    height=350
+).configure_axis(
+    labelFontSize=10,
+    titleFontSize=12
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+)
+
+```
+Los hogares unipersonales presentan mayor variabilidad y valores extremos altos en ingreso per cápita, mientras que los hogares más numerosos (como nuclear o ampliados) tienden a tener menores ingresos per cápita. Esto sugiere un efecto de dilución del ingreso en hogares con más integrantes.
+
+
+
+
+# 3.¿Cómo se distribuyen los hogares según el nivel educativo del jefe y el tipo de hogar?
+```{python}
+import altair as alt
+import pandas as pd
+
+# Tabla de contingencia (frecuencias)
+cross_tab = pd.crosstab(enigh['clase_hog'], enigh['educa_jefe']).stack().reset_index()
+cross_tab.columns = ['clase_hog', 'educa_jefe', 'count']
+
+# Gráfico de burbujas
+alt.Chart(cross_tab).mark_circle(
+    opacity=0.7
+).encode(
+    x=alt.X('clase_hog:N', 
+            title='Clase de Hogar', 
+            axis=alt.Axis(labelAngle=45)),
+    y=alt.Y('educa_jefe:N', 
+            title='Educación del Jefe'),
+    size=alt.Size('count:Q', 
+                  title='Frecuencia',
+                  scale=alt.Scale(range=[50, 500]),  # mismo rango que sizes=(50,500)
+                  legend=alt.Legend(orient='right',   # leyenda a la derecha
+                                    direction='vertical',
+                                    titleLimit=200,
+                                    labelLimit=200)),
+    color=alt.value('steelblue')   # color fijo (puedes cambiarlo)
+).properties(
+    title='Relación entre Clase de Hogar y Educación del Jefe',
+    width=500,
+    height=400
+).configure_axis(
+    labelFontSize=10,
+    titleFontSize=12
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+)
+```
+La distribución muestra que los hogares se concentran principalmente en niveles educativos medios (secundaria y preparatoria), especialmente en hogares nucleares. Los niveles educativos extremos son menos frecuentes, lo que sugiere una estructura educativa desigual según el tipo de hogar, con un predominio de configuraciones familiares tradicionales.
+```{python}
+import altair as alt
+import pandas as pd
+
+# Tabla de contingencia (formato ancho)
+contingency_table = pd.crosstab(enigh['clase_hog'], enigh['educa_jefe'])
+
+# Convertir a formato largo (tidy) para Altair
+heatmap_data = contingency_table.reset_index().melt(id_vars='clase_hog', 
+                                                    var_name='educa_jefe', 
+                                                    value_name='count')
+
+# Crear el heatmap
+heatmap = alt.Chart(heatmap_data).mark_rect(
+    stroke='white',    # borde blanco entre celdas
+    strokeWidth=1
+).encode(
+    x=alt.X('educa_jefe:N', title='Educación del Jefe', 
+            axis=alt.Axis(labelAngle=45, labelFontSize=10)),
+    y=alt.Y('clase_hog:N', title='Clase de Hogar', 
+            sort=None,  # respeta el orden original de las filas
+            axis=alt.Axis(labelFontSize=10)),
+    color=alt.Color('count:Q', 
+                    title='Frecuencia',
+                    scale=alt.Scale(scheme='blues'),  # mapa de colores 'Blues'
+                    legend=alt.Legend(orient='right', direction='vertical'))
+).properties(
+    title='Frecuencia entre Clase de Hogar y Educación del Jefe',
+    width=500,
+    height=350
+)
+
+# Añadir las anotaciones de texto (los números)
+text = alt.Chart(heatmap_data).mark_text(
+    baseline='middle',   # centrado vertical
+    align='center',      # centrado horizontal
+    fontSize=10,
+    color='black'        # color del texto (puede ser 'white' si el fondo es muy oscuro)
+).encode(
+    x='educa_jefe:N',
+    y='clase_hog:N',
+    text='count:Q',
+    # Opcional: ajustar color del texto según el fondo (para contraste)
+    # color=alt.condition(alt.datum.count > count_threshold, alt.value('white'), alt.value('black'))
+)
+
+# Combinar capas y mostrar
+(heatmap + text).configure_axis(
+    titleFontSize=12,
+    labelFontSize=10
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+).configure_legend(
+    titleFontSize=11,
+    labelFontSize=10
+)
+```
+
+Con esto lo vemos de otra forma 
+
+Veamos esto ultimo por Sexo del feje de hogar
+```{python}
+import altair as alt
+import pandas as pd
+
+# Tabla de contingencia (sexo_jefe vs educa_jefe)
+contingency_table = pd.crosstab(enigh['sexo_jefe'], enigh['educa_jefe'])
+
+# Convertir a formato largo (tidy) para Altair
+heatmap_data = contingency_table.reset_index().melt(id_vars='sexo_jefe', 
+                                                    var_name='educa_jefe', 
+                                                    value_name='count')
+
+# Heatmap
+heatmap = alt.Chart(heatmap_data).mark_rect(
+    stroke='white',
+    strokeWidth=1
+).encode(
+    x=alt.X('educa_jefe:N', title='Educación del Jefe', 
+            axis=alt.Axis(labelAngle=45, labelFontSize=10)),
+    y=alt.Y('sexo_jefe:N', title='Sexo del Jefe', 
+            sort=None,   # respeta el orden original (p.ej., Hombre, Mujer)
+            axis=alt.Axis(labelFontSize=10)),
+    color=alt.Color('count:Q', 
+                    title='Frecuencia',
+                    scale=alt.Scale(scheme='blues'),
+                    legend=alt.Legend(orient='right', direction='vertical'))
+).properties(
+    title='Frecuencia entre Sexo de jefe y Educación del Jefe',
+    width=500,
+    height=200   # ajustado porque normalmente hay 2 categorías en sexo_jefe
+)
+
+# Anotaciones numéricas
+text = alt.Chart(heatmap_data).mark_text(
+    baseline='middle',
+    align='center',
+    fontSize=11,
+    color='black'
+).encode(
+    x='educa_jefe:N',
+    y='sexo_jefe:N',
+    text='count:Q'
+)
+
+# Mostrar combinado
+(heatmap + text).configure_axis(
+    titleFontSize=12,
+    labelFontSize=10
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+).configure_legend(
+    titleFontSize=11,
+    labelFontSize=10
+)
+```
+
+
+```{python}
+import plotly.express as px
+
+fig = px.histogram(
+    enigh,
+    x='clase_hog',
+    color='educa_jefe',
+    title='Conteo por Clase de Hogar y Educación del Jefe',
+    labels={'clase_hog': 'Clase de Hogar', 'educa_jefe': 'Educación del Jefe'},
+    barmode='group',
+    color_discrete_sequence=px.colors.qualitative.Pastel
+)
+
+fig.show()
+```
+# 4.¿Cuál es la relación entre el ingreso y el gasto en alimentos de los hogares?
+
+```{python}
+import altair as alt
+
+# Gráfico de dispersión
+scatter = alt.Chart(enigh).mark_circle(
+    opacity=0.7,          # alpha = 0.7
+    size=50               # s = 50 (tamaño fijo del punto)
+).encode(
+    x=alt.X('ln_ingreso:Q', title='Logaritmo del Ingreso (ln_ingreso)'),
+    y=alt.Y('ln_alimentos:Q', title='Logaritmo del Gasto en Alimentos (ln_alimentos)'),
+    color=alt.Color('clase_hog:N', 
+                    title='Clase de Hogar',
+                    scale=alt.Scale(scheme='tableau10'),  # esquema de colores similar a ggplot
+                    legend=alt.Legend(orient='right',      # leyenda a la derecha
+                                      direction='vertical',
+                                      titleLimit=200,
+                                      labelLimit=200))
+).properties(
+    title='Relación entre Ingreso y Gasto en Alimentos por Clase de Hogar',
+    width=550,           # ancho extra para la leyenda lateral
+    height=400
+).configure_axis(
+    titleFontSize=12,
+    labelFontSize=10
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+).configure_legend(
+    titleFontSize=11,
+    labelFontSize=10
+)
+
+# Mostrar
+scatter
+```
+
+
+Existe una relación positiva y aproximadamente lineal en escala log-log entre ingreso y gasto en alimentos.
+
+# 5.¿Cómo influye el nivel educativo del jefe del hogar en el gasto en alimentos?
+
+
+```{python}
+import altair as alt
+
+alt.data_transformers.disable_max_rows()
+
+# =========================
+# 1. BOXPLOT
+# =========================
+box = alt.Chart(enigh).mark_boxplot(
+    extent='min-max',
+    size=40
+).encode(
+    x=alt.X(
+        'ln_alimentos:Q',
+        title='Logaritmo del Gasto en Alimentos',
+        axis=alt.Axis(grid=True, format='.2f')
+    ),
+    y=alt.Y(
+        'educa_jefe:N',
+        title='Nivel Educativo',
+        sort='-x'
+    ),
+    color=alt.Color(
+        'educa_jefe:N',
+        scale=alt.Scale(scheme='set2'),
+        legend=None
+    )
+)
+
+# =========================
+# 2. PUNTOS (bolitas huecas con mismo color)
+# =========================
+points = alt.Chart(enigh).mark_point(
+    filled=False,     # 🔥 hueco
+    size=60,
+    strokeWidth=1.5
+).encode(
+    x='ln_alimentos:Q',
+    y=alt.Y('educa_jefe:N', sort='-x'),
+
+    # 🔥 mismo color que las cajas
+    color=alt.Color(
+        'educa_jefe:N',
+        scale=alt.Scale(scheme='set2'),
+        legend=None
+    )
+)
+
+# =========================
+# 3. COMBINAR
+# =========================
+(box + points).properties(
+    title='Distribución del Gasto en Alimentos (log) por Nivel Educativo del Jefe',
+    width=550,
+    height=350
+).configure_axis(
+    labelFontSize=10,
+    titleFontSize=12,
+    labelAngle=45,
+    grid=True
+).configure_title(
+    fontSize=14,
+    anchor='middle'
+)
+```
+
+El gasto en alimentos (en escala logarítmica) aumenta con el nivel educativo del jefe del hogar. Además, los niveles educativos más altos presentan menor dispersión relativa, lo que sugiere patrones de consumo más estables en estos grupos.

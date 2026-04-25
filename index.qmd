@@ -1,0 +1,83 @@
+---
+title: "Análisis de la data ENIGH: Ingresos y Gastos de los Hogares Mexicanos"
+format: 
+    html: 
+        toc: false
+---
+
+
+# Introducción
+
+El análisis de los ingresos y gastos de los hogares es fundamental para comprender las condiciones económicas y las desigualdades dentro de una sociedad. En este proyecto se utiliza la base de datos de la Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH) 2018, elaborada por el Instituto Nacional de Estadística y Geografía (INEGI), la cual proporciona información detallada sobre las características sociodemográficas, niveles de ingreso y patrones de consumo de los hogares mexicanos.
+
+Se seleccionó la base ENIGH de México por su mayor tamaño muestral, nivel de desagregación y amplia disponibilidad de datos. Esto permite realizar un análisis más completo y obtener resultados más consistentes, sin las restricciones que presentan otras bases menos detalladas.
+
+# Motivación
+
+Comprender cómo variables como la edad, el nivel educativo y la composición del hogar influyen en los ingresos y gastos permite identificar patrones estructurales en la economía doméstica. Este análisis es relevante para interpretar desigualdades y comportamientos económicos, así como para apoyar la toma de decisiones en política pública y estudios socioeconómicos.
+
+# Preguntas de investigación
+
+El presente proyecto busca responder las siguientes preguntas:
+
+1. ¿Cómo varía el ingreso de los hogares en función de la edad del jefe del hogar?
+2. ¿Cómo influye el tipo de hogar en la distribución del ingreso per cápita?
+3. ¿Cómo se distribuyen los hogares según el nivel educativo del jefe y el tipo de hogar?
+4. ¿Cuál es la relación entre el ingreso y el gasto en alimentos?
+5. ¿Cómo influye el nivel educativo en el gasto en alimentos?
+
+
+# Descripción del dataset
+
+
+* Fuente: Instituto Nacional de Estadística y Geografía (INEGI)
+
+* Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH)
+
+* Año: 2018 — Trimestre
+
+* Muestra: 74,647 hogares
+
+* Datos 74647 hogares 
+
+#### Campos
+
+Sexojefe
+
+Edadjefe
+
+Educa jefe
+
+Totat_integrantes
+
+Ubicación 
+
+Clase de hogar
+
+Vivienda
+
+Salud 
+
+Transporte
+
+Alimento
+
+Ing_cor es el ingreso corriente trimestral de los hogares
+
+Gasto_mon gasto monetario trimestral hogares
+
+# Estrategia de análisis y visualización
+
+Para responder las preguntas planteadas, se construyeron diferentes visualizaciones:
+
+- Gráficos de dispersión para analizar la relación entre edad e ingreso  
+- Gráficos de densidad para identificar concentraciones de datos  
+- Boxplots para comparar distribuciones entre tipos de hogar y niveles educativos  
+- Mapas de calor para analizar frecuencias entre variables categóricas  
+- Gráficos en escala logarítmica para estudiar relaciones económicas (ingreso vs gasto)  
+
+Estas visualizaciones permiten identificar patrones, tendencias y posibles desigualdades en los datos.
+
+# Conclusión
+
+El análisis evidencia que las características sociodemográficas juegan un papel clave en la determinación del bienestar económico de los hogares. Las visualizaciones desarrolladas permiten comunicar estos hallazgos de manera clara, facilitando la comprensión de los patrones presentes en los datos.
